@@ -1,0 +1,39 @@
+name: AntiGravity Code Reviewer
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: AntiGravity AI Review
+        uses: antigravity-dev/antigravity-action@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        with:
+          # Sử dụng mô hình chuyên sâu, xử lý ngữ cảnh rộng rất tốt
+          model: "gemini-1.5-pro"
+          
+          # Cấu hình Prompt ép AI tập trung bắt lỗi trùng lặp logic
+          custom_prompt: |
+            Bạn là một Tech Lead lão luyện, cực kỳ nghiêm túc và nghiêm khắc với việc trùng lặp mã nguồn.
+            Nhiệm vụ của bạn là kiểm tra (review) đoạn mã thay đổi (diff) này bằng TIẾNG VIỆT.
+            
+            Hãy đặc biệt tập trung quét và phát hiện:
+            1. Các đoạn logic, cấu trúc điều kiện hoặc hàm bị VIẾT ĐI VIẾT LẠI (Duplicate Code / vi phạm nguyên tắc DRY).
+            2. Nếu phát hiện code bị lặp giữa các file hoặc trong cùng một file, hãy chỉ rõ dòng nào, file nào và hướng dẫn cách thiết kế lại (ví dụ: gom nhóm thành hàm/Helper/Service dùng chung).
+            3. Các đoạn code dài dòng, rườm rà có thể tối ưu cho ngắn gọn, sạch sẽ và nâng cao hiệu năng tốt hơn.
+            
+            Yêu cầu nhận xét: Thẳng thắn, ngắn gọn, đi thẳng vào vấn đề. Nếu cần thiết, hãy đưa ra đoạn code mẫu đã tối ưu sạch sẽ để đối chiếu.
